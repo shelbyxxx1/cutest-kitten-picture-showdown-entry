@@ -78,10 +78,14 @@ def fur_layer(bounds, count, base, center_y):
     left,top,right,bottom = bounds
     for _ in range(count):
         x,y = RNG.uniform(left+9,right-9), RNG.uniform(top+9,bottom-9)
-        angle = math.atan2(y-center_y,x-510)*0.35 + math.pi/2 + RNG.uniform(-0.5,0.5)
-        length = RNG.uniform(5,15)
-        color = blend(base,(255,248,225),RNG.uniform(0.1,0.5))+(RNG.randint(20,56),)
-        line(draw,[(x,y),(x+math.cos(angle)*length,y+math.sin(angle)*length)],color,RNG.uniform(0.6,1.1))
+        angle = math.atan2(y-center_y,x-510)*0.35 + math.pi/2 + RNG.uniform(-0.42,0.42)
+        length = RNG.uniform(7,17)
+        if RNG.random() < 0.48:
+            tint = blend((226,164,101),(255,243,215),RNG.random())
+        else:
+            tint = blend(base,(255,250,233),RNG.uniform(0.15,0.8))
+        color = tint+(RNG.randint(34,76),)
+        line(draw,[(x,y),(x+math.cos(angle)*length,y+math.sin(angle)*length)],color,RNG.uniform(0.75,1.3))
     mask = Image.new("L",(HI,HI),0)
     ellipse(ImageDraw.Draw(mask),bounds,255)
     marks.putalpha(Image.composite(marks.getchannel("A"),Image.new("L",(HI,HI),0),mask))
@@ -100,10 +104,10 @@ def draw_kitten(image):
 
     head = Image.new("RGBA",(p(500),p(500)),(0,0,0,0))
     d = ImageDraw.Draw(head)
-    polygon(d,[(88,180),(70,35),(196,122),(223,193)],(231,163,95,255))
-    polygon(d,[(302,193),(333,122),(435,37),(416,181)],(228,158,90,255))
-    polygon(d,[(103,151),(94,65),(176,125)],(226,158,146,255))
-    polygon(d,[(338,126),(412,67),(401,151)],(226,158,146,255))
+    polygon(d,[(82,185),(60,20),(200,119),(229,194)],(231,163,95,255))
+    polygon(d,[(296,194),(326,119),(445,20),(423,185)],(228,158,90,255))
+    polygon(d,[(99,153),(86,48),(181,124)],(222,133,135,255))
+    polygon(d,[(334,124),(422,48),(407,153)],(222,133,135,255))
     ellipse(d,(69,108,220,260),(247,229,198,255))
     ellipse(d,(296,108,436,260),(247,229,198,255))
     gradient(d,(42,104,458,476),(255,249,226),(229,192,145),60)
@@ -115,12 +119,15 @@ def draw_kitten(image):
     ellipse(d,(261,140,374,226),(255,245,219,255))
     face_fur=Image.new("RGBA",head.size,(0,0,0,0))
     fur_draw=ImageDraw.Draw(face_fur)
-    for _ in range(650):
+    for _ in range(850):
         x,y=RNG.uniform(55,445),RNG.uniform(135,455)
-        tint=blend((255,246,222),(203,143,79),RNG.random())+(RNG.randint(15,38),)
-        line(fur_draw,[(x,y),(x+RNG.uniform(-2,2),y+RNG.uniform(4,10))],tint,RNG.uniform(0.5,0.9))
+        tint=blend((255,247,223),(201,139,76),RNG.random())+(RNG.randint(27,59),)
+        line(fur_draw,[(x,y),(x+RNG.uniform(-2,2),y+RNG.uniform(5,12))],tint,RNG.uniform(0.65,1.05))
     face_mask=Image.new("L",head.size,0)
-    ellipse(ImageDraw.Draw(face_mask),(42,104,458,476),255)
+    face_mask_draw=ImageDraw.Draw(face_mask)
+    ellipse(face_mask_draw,(42,104,458,476),255)
+    polygon(face_mask_draw,[(82,185),(60,20),(200,119),(229,194)],255)
+    polygon(face_mask_draw,[(296,194),(326,119),(445,20),(423,185)],255)
     face_fur.putalpha(Image.composite(face_fur.getchannel("A"),Image.new("L",head.size,0),face_mask))
     head.alpha_composite(face_fur)
     for cx,cy in [(165,283),(337,283)]:
@@ -154,7 +161,7 @@ def draw_kitten(image):
 
 def draw_basket(image):
     d=ImageDraw.Draw(image)
-    polygon(d,[(257,787),(765,787),(718,917),(305,917)],(171,111,63,255))
+    polygon(d,[(257,775),(765,775),(718,917),(305,917)],(171,111,63,255))
     for row in range(8):
         y=804+row*15
         color=(202+(row%2)*12,145+(row%2)*9,87+(row%2)*4,255)
@@ -162,8 +169,8 @@ def draw_basket(image):
         for col in range(12):
             x=282+col*41+(row%2)*17
             ellipse(d,(x-4,y-4,x+4,y+4),(135,85,48,230))
-    line(d,curve((252,792),(365,745),(655,745),(772,792),35),(229,178,116,255),16)
-    line(d,curve((252,799),(365,756),(655,756),(772,799),35),(150,94,52,255),4)
+    line(d,curve((252,780),(365,733),(655,733),(772,780),35),(229,178,116,255),16)
+    line(d,curve((252,787),(365,744),(655,744),(772,787),35),(150,94,52,255),4)
     line(d,curve((302,916),(423,945),(610,945),(720,916)),(233,185,125,255),7)
 
 
@@ -179,17 +186,19 @@ def draw_yarn(image):
 
 def draw_reaching_paw(image):
     shadow=Image.new("RGBA",image.size,(0,0,0,0))
-    ellipse(ImageDraw.Draw(shadow),(578,711,661,780),(116,77,51,74))
+    ellipse(ImageDraw.Draw(shadow),(569,666,690,758),(116,77,51,78))
     image.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(p(7))))
     paw=Image.new("RGBA",image.size,(0,0,0,0))
     paw_draw=ImageDraw.Draw(paw)
-    gradient(paw_draw,(574,712,657,779),(255,249,226),(220,177,128),30)
-    for bounds in [(581,702,610,737),(604,694,632,735),(627,701,654,738)]:
-        gradient(paw_draw,bounds,(255,250,228),(223,184,139),16)
+    ellipse(paw_draw,(574,665,683,750),(219,177,130,255))
+    gradient(paw_draw,(578,663,679,746),(255,251,232),(228,196,157),34)
+    for bounds in [(581,650,611,704),(606,643,638,703),(633,651,662,706)]:
+        gradient(paw_draw,bounds,(255,253,238),(235,207,173),20)
+    ellipse(paw_draw,(578,663,679,746),None,(224,198,166,210),1.2)
     image.alpha_composite(paw)
     d=ImageDraw.Draw(image)
-    line(d,[(612,748),(614,758)],(167,121,88,125),1.4)
-    line(d,[(632,746),(633,756)],(167,121,88,125),1.4)
+    line(d,[(608,694),(609,708)],(171,128,96,145),1.5)
+    line(d,[(633,692),(634,707)],(171,128,96,145),1.5)
 
 
 def render():
